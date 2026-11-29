@@ -39,6 +39,15 @@ SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 : "${JOBS:=4}"
 : "${TEST_SCRIPT:=$SCRIPT_DIR/test}"
 
+# Read raw bytes: older ToolShed list/readln versions split or truncate lines.
+extract_output() {
+	local disk=$1 test=$2 raw="$1.output"
+	rm -f "$raw"
+	os9 copy "$disk,$test.out" "$raw" >/dev/null 2>&1 || true
+	if [ -f "$raw" ]; then LC_ALL=C tr '\r' '\n' <"$raw"; fi
+	rm -f "$raw"
+}
+
 # Boot the disk once, running exactly one test, with a given emulated-second
 # budget. Leaves <test>.out and the zzdone sentinel on the returned disk copy.
 # Echoes "COMPLETED", "ASSERTIONFAIL", or "TIMEOUT".
@@ -63,7 +72,7 @@ run_once() {
 			-seconds_to_run "$budget" >/dev/null 2>&1
 	if os9 dir "$disk" 2>/dev/null | grep -q zzdone; then
 		echo COMPLETED
-	elif os9 list "$disk,$test.out" 2>/dev/null | grep -Fq '[FAIL]'; then
+	elif extract_output "$disk" "$test" | grep -Fq '[FAIL]'; then
 		# A failing program can stop the shell procedure before zzdone.
 		# Recorded assertions are failures, not hangs needing a slow retry.
 		echo ASSERTIONFAIL
@@ -80,7 +89,7 @@ run_one() {
 	local disk; disk=$(mktemp -u)/d.dsk; mkdir -p "$(dirname "$disk")"
 	local state; state=$(run_once "$test" "$BUDGET" "$disk")
 	if [ "$state" = TIMEOUT ]; then state=$(run_once "$test" "$BUDGET_SLOW" "$disk"); fi
-	os9 list "$disk,$test.out" >"$RESULTS/$test.out" 2>/dev/null || : >"$RESULTS/$test.out"
+	extract_output "$disk" "$test" >"$RESULTS/$test.out"
 	local status marker
 	if [ "$state" = TIMEOUT ]; then
 		status=TIMEOUT
