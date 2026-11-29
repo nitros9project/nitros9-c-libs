@@ -41,7 +41,7 @@ SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
 # Boot the disk once, running exactly one test, with a given emulated-second
 # budget. Leaves <test>.out and the zzdone sentinel on the returned disk copy.
-# Echoes "COMPLETED" or "TIMEOUT".
+# Echoes "COMPLETED", "ASSERTIONFAIL", or "TIMEOUT".
 run_once() {
 	local test=$1 budget=$2 disk=$3
 	local mdir; mdir=$(dirname "$disk")
@@ -61,7 +61,15 @@ run_once() {
 			-snapshot_directory "$mdir/snap" -comment_directory "$mdir/cmt" \
 			-autoboot_delay "$DELAY" -autoboot_command "DOS\n" \
 			-seconds_to_run "$budget" >/dev/null 2>&1
-	if os9 dir "$disk" 2>/dev/null | grep -q zzdone; then echo COMPLETED; else echo TIMEOUT; fi
+	if os9 dir "$disk" 2>/dev/null | grep -q zzdone; then
+		echo COMPLETED
+	elif os9 list "$disk,$test.out" 2>/dev/null | grep -Fq '[FAIL]'; then
+		# A failing program can stop the shell procedure before zzdone.
+		# Recorded assertions are failures, not hangs needing a slow retry.
+		echo ASSERTIONFAIL
+	else
+		echo TIMEOUT
+	fi
 }
 
 # Run a single test: fast budget, escalate to the slow budget on timeout (to
@@ -73,22 +81,27 @@ run_one() {
 	local state; state=$(run_once "$test" "$BUDGET" "$disk")
 	if [ "$state" = TIMEOUT ]; then state=$(run_once "$test" "$BUDGET_SLOW" "$disk"); fi
 	os9 list "$disk,$test.out" >"$RESULTS/$test.out" 2>/dev/null || : >"$RESULTS/$test.out"
-	local status
+	local status marker
 	if [ "$state" = TIMEOUT ]; then
 		status=TIMEOUT
 	else
 		local nf; nf=$(grep -c '\[FAIL\]' "$RESULTS/$test.out" 2>/dev/null) || true
-		[ "${nf:-0}" -gt 0 ] && status="FAIL[$nf]" || status=PASS
-		# The process contract test must reach its final assertion. An early
-		# exit, missing executable, or empty output must never count as PASS.
-		if [ "$test" = forktest ] &&
-		   ! grep -Fq 'forktest [PASS] process contracts complete' "$RESULTS/$test.out"; then
-		    status="FAIL[incomplete]"
+		if [ "${nf:-0}" -gt 0 ]; then status="FAIL[$nf]"
+		elif [ "$state" = ASSERTIONFAIL ]; then status='FAIL[assertion]'
+		else status=PASS
 		fi
-        if [ "$test" = oscontracttest ] &&
-           ! grep -Eq '^oscontracttest \[PASS\] [0-9]+ direct errno checks complete' "$RESULTS/$test.out"; then
-            status="FAIL[incomplete]"
-        fi
+		# Require completion for contract suites, without hiding assertion counts.
+		if [ "$status" = PASS ]; then
+			case "$test" in
+				forktest) marker='forktest \[PASS\] process contracts complete' ;;
+				pipetest) marker='pipetest \[PASS\] pipe process contracts complete' ;;
+				oscontracttest) marker='^oscontracttest \[PASS\] [0-9]+ direct errno checks complete' ;;
+				*) marker='' ;;
+			esac
+			if [ -n "$marker" ] && ! grep -Eq "$marker" "$RESULTS/$test.out"; then
+				status="FAIL[incomplete]"
+			fi
+		fi
 	fi
 	echo "$status" >"$RESULTS/$test.status"
 	rm -rf "$(dirname "$disk")"
