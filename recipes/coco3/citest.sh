@@ -104,6 +104,7 @@ run_one() {
 		# Require completion for contract suites, without hiding assertion counts.
 		if [ "$status" = PASS ]; then
 			case "$test" in
+				filetest) marker='^filetest \[PASS\] [0-9]+ file contracts complete' ;;
 				forktest) marker='forktest \[PASS\] process contracts complete' ;;
 				pipetest) marker='pipetest \[PASS\] pipe process contracts complete' ;;
 				oscontracttest) marker='^oscontracttest \[PASS\] [0-9]+ direct errno checks complete' ;;
