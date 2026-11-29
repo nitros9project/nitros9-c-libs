@@ -164,6 +164,11 @@ echo "================================================="
 echo "PASS: $pass / $ntests   XFAIL(known): $xfail   (per-test output in $RESULTS)"
 if [ ${#failed[@]} -gt 0 ]; then
 	echo "UNEXPECTED FAILURES: ${failed[*]}"
+	for result in "${failed[@]}"; do
+		t=${result%%:*}
+		echo "--- $t output ---"
+		cat "$RESULTS/$t.out"
+	done
 	exit 1
 fi
 echo "No unexpected failures."
