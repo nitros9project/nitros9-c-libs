@@ -62,6 +62,13 @@ TESTS=filetest DISK_SRC=/absolute/path/test.dsk ROMPATH=/absolute/path/roms \
   bash recipes/coco3/citest.sh
 ```
 
+`make test-ci` builds a separate unit-test disk without the bundled utilities,
+application package, and graphics demos. Adding this test left the combined
+720 KiB demo disk almost full: pipetest's output hit 8192 bytes with only
+512 bytes free. The unit image retains all test/helper modules and gives
+output and fixtures working space; the regular demo/graphics image is separate.
+Failed runs include directory sizes and free space in their diagnostics.
+
 The runner requires `filetest [PASS] <count> file contracts complete` and rejects
 any `[FAIL]` assertion. A silent successful replacement is rejected as
 `FAIL[incomplete]`. A private negative control substitutes legacy truncating

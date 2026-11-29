@@ -43,7 +43,7 @@ SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 extract_output() {
 	local disk=$1 test=$2 raw="$1.output"
 	rm -f "$raw"
-	os9 copy -b=256 "$disk,$test.out" "$raw" >/dev/null 2>&1 || true
+	os9 copy "$disk,$test.out" "$raw" >/dev/null 2>&1 || true
 	if [ -f "$raw" ]; then LC_ALL=C tr '\r' '\n' <"$raw"; fi
 	rm -f "$raw"
 }
