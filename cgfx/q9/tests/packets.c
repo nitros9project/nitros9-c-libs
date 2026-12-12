@@ -23,6 +23,11 @@ struct result call(unsigned op, unsigned path, unsigned code)
 }
 struct result call4(unsigned op, unsigned path, unsigned code, uintptr_t addr, unsigned size)
 {
+    if (code == Q9A_SS_GPGROUP) {
+        assert(op == Q9A_I_GETSTT && path == 7 && size == 4);
+        *(uint32_t *)addr = 199;
+        return (struct result){0};
+    }
     assert(op == Q9A_I_GETSTT && path == 7 && code == Q9A_SS_MOUSE);
     assert(size == sizeof(struct q9a_mouse_state));
     *(struct q9a_mouse_state *)addr = (struct q9a_mouse_state){1, 123, 456, 2, 0, 4};
@@ -69,6 +74,13 @@ int main(void)
     assert(CGfxBlit(7,0,0,2,2,-1,pixels,3) == 225);
     assert(CGfxMode(7,3) == 225 && GPLoad(7,2,3,8,32,32,65536) == 225);
     assert(!calls);
+    uint32_t group;
+    assert(!CGfxGroup(7,&group) && group == 199);
+    assert(!DfnGPBufX(7,group,1,196608));
+    assert(!GPLoadX(7,group,1,0x88,512,384,196608));
+    const uint8_t large[] = {27,109,199,1,0,3,0,0,27,110,199,1,136,2,0,1,128,0,3,0,0};
+    check(large, sizeof large);
+    assert(GPLoadX(7,group,1,8,32,32,511)==225 && !calls);
     static uint8_t frame[64000];
     frame[63999] = 17;
     assert(!CGfxBlit(7,0,0,320,200,-1,frame,sizeof frame));

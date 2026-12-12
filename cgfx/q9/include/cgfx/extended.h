@@ -9,6 +9,11 @@ typedef struct {
 } cgfx_mouse;
 
 /* Q9 display extensions. Coordinates are canvas pixels. */
+/* An optional scratch group lasts for the foreground window session. */
+error_code CGfxGroup(path_id, uint32_t *group);
+error_code DfnGPBufX(path_id, uint8_t group, uint8_t buffer, uint32_t size);
+error_code GPLoadX(path_id, uint8_t group, uint8_t buffer, uint8_t type,
+                   uint16_t width, uint16_t height, uint32_t size);
 error_code CGfxWrite(path_id, const void *, unsigned count);
 error_code CGfxMode(path_id, int mode);
 error_code PaletteRGB(path_id, uint8_t index, uint8_t red, uint8_t green, uint8_t blue);

@@ -61,3 +61,10 @@ error_code CGfxMouse(path_id path, cgfx_mouse *out)
     *out = (cgfx_mouse){s.connected, s.x, s.y, s.buttons, s.wheel, s.window};
     return 0;
 }
+
+error_code CGfxGroup(path_id path, uint32_t *group)
+{
+    if (!group) return 225;
+    int64_t rc = call4(Q9A_I_GETSTT, path, Q9A_SS_GPGROUP, (uintptr_t)group, sizeof *group).value;
+    return rc < 0 ? (error_code)-rc : 0;
+}

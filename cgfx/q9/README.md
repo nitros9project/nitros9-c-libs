@@ -48,8 +48,11 @@ CGfxMouse reports Q9 screen coordinates and window identity. It does
 not implement the CoCo mouse packet. Writes to the same path must be
 serialized by the caller, especially during block transfers.
 
-The device determines which packets render. In particular, emitting a
-type 8 GPLoad header does not add packed image support to WINMAN. The
+With Q9 native I/O ABI 22, CGfxGroup requests a temporary group for
+the foreground session. DfnGPBufX and GPLoadX use 32-bit lengths. After
+GPLoadX send the declared data with CGfxWrite. Type 8 packs the left
+pixel into the high nibble and pads each row to a byte. Type 0x88
+uses one palette index per byte. The
 Q9 profile currently excludes Multi-Vue widgets, sound and alarms, and
 higher-resolution and true-color modes.
 

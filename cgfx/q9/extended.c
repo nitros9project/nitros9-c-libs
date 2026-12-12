@@ -62,3 +62,17 @@ error_code CGfxBlit(path_id path, int x, int y, int w, int h, int key,
     error_code err = cgfx_write_bytes(path, header, sizeof header - (key < 0));
     return err ? err : cgfx_write_bytes(path, pixels, size);
 }
+
+error_code DfnGPBufX(path_id path, uint8_t group, uint8_t buffer, uint32_t size)
+{
+    if (!group || group == 255 || !buffer || !size) return 225;
+    SEND(27, 0x6d, group, buffer, WORD(size >> 16), WORD(size));
+}
+error_code GPLoadX(path_id path, uint8_t group, uint8_t buffer, uint8_t type,
+                   uint16_t width, uint16_t height, uint32_t size)
+{
+    uint32_t stride = type == 8 ? (width+1u)/2 : width;
+    if (!group || group == 255 || !buffer || !width || !height ||
+        (type != 8 && type != 0x88) || stride*height != size) return 225;
+    SEND(27, 0x6e, group, buffer, type, WORD(width), WORD(height), WORD(size >> 16), WORD(size));
+}
