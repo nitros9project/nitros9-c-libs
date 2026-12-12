@@ -68,3 +68,13 @@ error_code CGfxGroup(path_id path, uint32_t *group)
     int64_t rc = call4(Q9A_I_GETSTT, path, Q9A_SS_GPGROUP, (uintptr_t)group, sizeof *group).value;
     return rc < 0 ? (error_code)-rc : 0;
 }
+
+error_code CGfxCanvasMouse(path_id path, cgfx_canvas_mouse *out)
+{
+    if (!out) return 225;
+    struct q9a_canvas_mouse m;
+    int64_t rc = call4(Q9A_I_GETSTT, path, Q9A_SS_CANVAS_MOUSE, (uintptr_t)&m, sizeof m).value;
+    if (rc < 0) return (error_code)-rc;
+    *out = (cgfx_canvas_mouse){m.inside,m.x,m.y,m.buttons,m.sequence,m.press_x,m.press_y};
+    return 0;
+}

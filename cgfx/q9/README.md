@@ -59,3 +59,9 @@ higher-resolution and true-color modes.
 The host test compares actual packets against the C3 parity fixture
 and checks partial writes, error returns, status results and sprite
 payloads under AddressSanitizer and UndefinedBehaviorSanitizer.
+
+CGfxCanvasMouse returns the current pointer in local 320×200 pixels.
+Check inside before using x and y. Save sequence at startup and act on
+changes using press_x and press_y. They retain the most recent left
+press even if the button has already been released. Frames, black bars
+and covered areas do not receive clicks.

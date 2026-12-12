@@ -7,6 +7,10 @@ enum { CGFX_TEXT, CGFX_G1, CGFX_G2 };
 typedef struct {
     uint32_t connected, x, y, buttons, wheel, window;
 } cgfx_mouse;
+typedef struct {
+    uint32_t inside, x, y, buttons, sequence, press_x, press_y;
+} cgfx_canvas_mouse;
+error_code CGfxCanvasMouse(path_id, cgfx_canvas_mouse *);
 
 /* Q9 display extensions. Coordinates are canvas pixels. */
 /* An optional scratch group lasts for the foreground window session. */

@@ -23,6 +23,11 @@ struct result call(unsigned op, unsigned path, unsigned code)
 }
 struct result call4(unsigned op, unsigned path, unsigned code, uintptr_t addr, unsigned size)
 {
+    if (code == Q9A_SS_CANVAS_MOUSE) {
+        assert(op == Q9A_I_GETSTT && path == 7 && size == sizeof(struct q9a_canvas_mouse));
+        *(struct q9a_canvas_mouse *)addr = (struct q9a_canvas_mouse){0,0,0,0,7,301,182};
+        return (struct result){0};
+    }
     if (code == Q9A_SS_GPGROUP) {
         assert(op == Q9A_I_GETSTT && path == 7 && size == 4);
         *(uint32_t *)addr = 199;
@@ -95,6 +100,9 @@ int main(void)
     cgfx_mouse m;
     assert(!_gs_scsz(7,&w,&h) && w == 80 && h == 24);
     assert(!CGfxMouse(7,&m) && m.window == 4 && m.x == 123 && m.buttons == 2);
+    cgfx_canvas_mouse click;
+    assert(!CGfxCanvasMouse(7,&click) && !click.inside && click.sequence == 7);
+    assert(click.press_x == 301 && click.press_y == 182);
     char s[] = "abcdef";
     movemem(s+1,s,5);
     assert(s[1]=='a' && s[5]=='e');
