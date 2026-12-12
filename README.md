@@ -1,11 +1,13 @@
 # C Library support for OS-9/NitrOS-9
 
 This project provides C libraries for CMOC, C3, and LLVM targeting OS-9/NitrOS-9
-on the MC6809. The C library is based on the Kreider C library; the CMOC
+on the MC6809. The [Q9 CGFX target](cgfx/q9/README.md) also builds the display API for ARM64.
+The C library is based on the Kreider C library; the CMOC
 CGFX library is based on Mike Sweet's CGFX7 library.
 
 | Toolchain | Libraries | Build |
 | --- | --- | --- |
+| Q9 ARM64 | CGFX display API and Q9 graphics extensions | `make -C cgfx/q9 Q9_ROOT=/path/to/Q9 all test` |
 | CMOC | `libc.a`, floating-point `libcf.a`, and `libcgfx.a` | `make libs` |
 | C3 (native register ABI) | core, full floating stdio, CGFX, termcap, assembly utilities, debug | `python3 c3/build.py --c3 /path/to/nitros9-languages/c3` |
 | LLVM with picolibc | `libcmoc_os9_compat.a` and optional `libcmoc_os9_float.a` | `make -C llvm` |
