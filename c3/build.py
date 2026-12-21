@@ -97,7 +97,7 @@ def main():
     objects=[];floating_objects=[];reports={};assembly={};globals=set()
     for entry in modules:
         name=Path(entry).stem
-        if name in ('case','fcommon','rpterr'):continue
+        if name in ('case','fcommon','rpterr','scanf','scfdummy'):continue
         source=next(ROOT/'lib'/(name+suffix) for suffix in ('.c','.as','.asm') if (ROOT/'lib'/(name+suffix)).exists())
         if source.suffix=='.c':
             content=source.read_text()

@@ -72,8 +72,13 @@ floatfmttest: floatfmttest.c
 		$^ $(OBJS) -L../lib -lcf -L../cgfx -lcgfx \
 		-L$(CMOC_FLOAT_LIB_DIR) -lcmoc-float-mc6839_os9 -L../lib -lcf
 
+scanfftest: scanfftest.c
+	$(CC) $(CMOC_CPP) -I../include -I../cgfx/include --os9 --mc6839 -nodefaultlibs \
+		$^ $(OBJS) -L../lib -lcf -L../cgfx -lcgfx \
+		-L$(CMOC_FLOAT_LIB_DIR) -lcmoc-float-mc6839_os9 -L../lib -lcf
+
 GRAPHICS_TESTS = wintest text40 text40edit gfx80 gfx80draw gfx40draw gfx40win gfx40buf
-TESTS	= oscontracttest abortchild aborttest attrwraptest compat3test ctypetest datmodstest defdrivetest dirapitest dirtest errmsgtest exitflushtest fdstreamtest filelayout filetest fiotest floatfmttest floattest forkhellotest forknooptest forknowaittest forktest fputctest scflinetest getopttest gtest hello intercepttest intmathtest iotest lmultest longtest manyfilestest memtest misctest noop osgstattest osiotest osopenerrtest pipetest popentest printtest pwcryptest pwenttest randtest readwritetest searchtest setbuftest setjmptest setstest signaltest skiptest sleeptest stdioedgetest stdlibtest streamiotest stringexttest stringtest structcopytest syscalltest systemtest timetest utimetest
+TESTS	= oscontracttest abortchild aborttest attrwraptest compat3test ctypetest datmodstest defdrivetest dirapitest dirtest errmsgtest exitflushtest fdstreamtest filelayout filetest fiotest floatfmttest floattest forkhellotest forknooptest forknowaittest forktest fputctest scflinetest getopttest gtest hello intercepttest intmathtest iotest lmultest longtest manyfilestest memtest misctest noop osgstattest osiotest osopenerrtest pipetest popentest printtest pwcryptest pwenttest randtest readwritetest scanftest scanfftest searchtest setbuftest setjmptest setstest signaltest skiptest sleeptest stdioedgetest stdlibtest streamiotest stringexttest stringtest structcopytest syscalltest systemtest timetest utimetest
 ALL_TESTS = $(TESTS) $(GRAPHICS_TESTS)
 
 .PHONY: all dsk run clean help
