@@ -110,6 +110,10 @@ echo fputctest
 fputctest >>>-fputctest.out
 echo scflinetest
 scflinetest >>>-scflinetest.out
+echo scanftest
+scanftest >>>-scanftest.out
+echo scanfftest
+scanfftest >>>-scanfftest.out
 echo syscalltest
 syscalltest >>>-syscalltest.out
 echo systemtest

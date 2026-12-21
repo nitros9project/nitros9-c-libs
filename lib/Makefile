@@ -15,9 +15,9 @@ FILE_SUPPORT = attr.o io.o os9raw.o
 OS = abort.o stat.o id.o getpid.o uid.o kill.o mod.o process.o proccompat.o cfinish.o
 DEBUG = debug.o
 TIME = time.o utime.o mktime.o timevars.o isleap.o localtime.o asctime.o ctime.o
-COMMON_IO = getc.o printf.o putc.o putw.o fclose.o fflush.o puts.o fputs.o setbase.o fseek.o fopen.o fread.o fwrite.o gets.o fgets.o stdiofn.o iob_data.o
-NONFLOAT_IO = $(COMMON_IO) pfldummy.o pffdummy.o
-FLOAT_IO = $(COMMON_IO) pflinit.o pffinit.o
+COMMON_IO = getc.o printf.o putc.o putw.o fclose.o fflush.o puts.o fputs.o setbase.o fseek.o fopen.o fread.o fwrite.o gets.o fgets.o stdiofn.o iob_data.o scanf.o
+NONFLOAT_IO = $(COMMON_IO) pfldummy.o pffdummy.o scfdummy.o
+FLOAT_IO = $(COMMON_IO) pflinit.o pffinit.o scflt.o
 COMMON_MODS = $(STRING) $(OS) $(MEM) $(SYS) $(MISC) $(MATH_SUPPORT) \
 	$(LONG_SUPPORT) $(DEBUG) $(TIME) $(COMMON_IO) $(LOW_IO) $(FILE_SUPPORT) \
 	syscall.o syscommon.o
@@ -34,8 +34,8 @@ ASOUT = --obj -o
 OBJDIR_BASE = obj_base
 OBJDIR_FLOAT = obj_float
 
-BASE_MODS = $(COMMON_MODS) pflinit.o pffdummy.o fcommon.o
-FLOAT_MODS = $(COMMON_MODS) pflinit.o pffinit.o $(FLOAT_SUPPORT)
+BASE_MODS = $(COMMON_MODS) pflinit.o pffdummy.o scfdummy.o fcommon.o
+FLOAT_MODS = $(COMMON_MODS) pflinit.o pffinit.o scflt.o $(FLOAT_SUPPORT)
 BASE_OBJS = $(addprefix $(OBJDIR_BASE)/,$(BASE_MODS))
 FLOAT_OBJS = $(addprefix $(OBJDIR_FLOAT)/,$(FLOAT_MODS))
 
